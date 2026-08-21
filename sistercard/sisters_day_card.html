@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Sister</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Dancing+Script:wght@500;700&display=swap');
+
+  :root{
+    --abyss:#03141f;
+    --deep:#073349;
+    --teal:#0e5c73;
+    --aqua:#4fc3d9;
+    --foam:#bdeee6;
+    --pearl:#f3fbfc;
+    --gold:#d9b672;
+    --gold-soft:#e8cf9c;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    min-height:100vh;
+    background: radial-gradient(ellipse at 50% 0%, var(--deep) 0%, var(--abyss) 65%, #010b12 100%);
+    font-family:'Cormorant Garamond', serif;
+    overflow-x:hidden;
+    color: var(--pearl);
+  }
+
+  .ocean-scene{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 16px;
+    overflow:hidden;
+  }
+
+  /* ---------- ambient light rays ---------- */
+  .rays{
+    position:absolute;
+    inset:0;
+    background:
+      conic-gradient(from 200deg at 50% -10%,
+        rgba(79,195,217,0.10) 0deg,
+        rgba(79,195,217,0) 25deg,
+        rgba(79,195,217,0.07) 50deg,
+        rgba(79,195,217,0) 80deg,
+        rgba(79,195,217,0.09) 110deg,
+        rgba(79,195,217,0) 140deg);
+    pointer-events:none;
+    animation: rays-shift 14s ease-in-out infinite alternate;
+  }
+  @keyframes rays-shift{
+    from{ opacity:0.6; }
+    to{ opacity:1; }
+  }
+
+  /* ---------- bubbles ---------- */
+  .bubbles{ position:absolute; inset:0; pointer-events:none; }
+  .bubble{
+    position:absolute;
+    bottom:-40px;
+    border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55), rgba(191,238,230,0.05) 70%);
+    border:1px solid rgba(191,238,230,0.25);
+    animation-name: rise;
+    animation-timing-function: ease-in;
+    animation-iteration-count: infinite;
+  }
+  @keyframes rise{
+    0%{ transform: translateY(0) translateX(0); opacity:0; }
+    10%{ opacity:0.8; }
+    100%{ transform: translateY(-110vh) translateX(20px); opacity:0; }
+  }
+
+  /* ---------- jellyfish ---------- */
+  .creatures{ position:absolute; inset:0; pointer-events:none; z-index:1; }
+
+  .jellyfish{
+    position:absolute;
+    opacity:0.75;
+    animation-name: jelly-drift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .jellyfish svg{
+    display:block;
+    animation: jelly-pulse 2.6s ease-in-out infinite;
+    transform-origin: 50% 20%;
+    filter: drop-shadow(0 0 10px rgba(143,227,209,0.35));
+  }
+  @keyframes jelly-pulse{
+    0%, 100%{ transform: scaleX(1) scaleY(1); }
+    35%{ transform: scaleX(0.88) scaleY(1.08); }
+    60%{ transform: scaleX(1.05) scaleY(0.94); }
+  }
+  @keyframes jelly-drift{
+    0%{ transform: translate(0,0) rotate(0deg); }
+    25%{ transform: translate(18px,-26px) rotate(3deg); }
+    50%{ transform: translate(-6px,-52px) rotate(-2deg); }
+    75%{ transform: translate(-22px,-30px) rotate(2deg); }
+    100%{ transform: translate(0,0) rotate(0deg); }
+  }
+
+  .fish{
+    position:absolute;
+    opacity:0.55;
+    animation-name: fish-swim;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes fish-swim{
+    0%{ transform: translateX(0) translateY(0); }
+    50%{ transform: translateX(60px) translateY(-14px); }
+    100%{ transform: translateX(0) translateY(0); }
+  }
+  .waves{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:160px;
+    pointer-events:none;
+  }
+  .waves svg{ width:200%; height:100%; animation: wave-drift 18s linear infinite; }
+  @keyframes wave-drift{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  /* ---------- stage ---------- */
+  #stage{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:520px;
+    z-index:2;
+  }
+
+  .hidden{ display:none !important; }
+
+  /* ---------- envelope ---------- */
+  #envelope-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+    cursor:pointer;
+  }
+
+  .envelope{
+    position:relative;
+    width:260px;
+    height:172px;
+    filter: drop-shadow(0 18px 30px rgba(0,0,0,0.45));
+  }
+
+  .envelope .body{
+    position:absolute;
+    inset:0;
+    background: linear-gradient(160deg, var(--foam) 0%, #eaf9f6 45%, var(--pearl) 100%);
+    border-radius:6px;
+    box-shadow: inset 0 0 0 1px rgba(7,51,73,0.15);
+  }
+
+  .envelope .body::before,
+  .envelope .body::after{
+    content:"";
+    position:absolute;
+    top:0;
+    width:0; height:0;
+    border-top: 86px solid transparent;
+  }
+  .envelope .body::before{
+    left:0;
+    border-left: 130px solid rgba(7,51,73,0.06);
+    border-bottom: 86px solid transparent;
+  }
+  .envelope .body::after{
+    right:0;
+    border-right: 130px solid rgba(7,51,73,0.06);
+    border-bottom: 86px solid transparent;
+  }
+
+  .envelope .flap{
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:100%;
+    clip-path: polygon(0 0, 50% 58%, 100% 0);
+    background: linear-gradient(200deg, var(--teal) 0%, var(--deep) 100%);
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 0.9s cubic-bezier(.6,-0.28,.44,1.4);
+    z-index:3;
+    border-radius:6px 6px 0 0;
+  }
+
+  .envelope.opened .flap{
+    transform: rotateX(180deg);
+  }
+
+  .seal{
+    position:absolute;
+    left:50%; top:56%;
+    width:46px; height:46px;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 60%, #a9843f 100%);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Dancing Script', cursive;
+    font-size:22px;
+    color:#4a3410;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    z-index:4;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+  .envelope.opened .seal{
+    transform: translate(-50%,-50%) scale(0);
+    opacity:0;
+  }
+
+  .prompt-text{
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    font-size:13px;
+    color: var(--foam);
+    opacity:0.75;
+    font-family:'Cormorant Garamond', serif;
+  }
+
+  /* ---------- question box ---------- */
+  #question-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+    text-align:center;
+    animation: fade-up 0.7s ease both;
+  }
+  #question-box p{
+    font-size:26px;
+    font-style:italic;
+    color:var(--pearl);
+    margin:0;
+  }
+  .btn-row{
+    display:flex;
+    gap:26px;
+  }
+  .btn-row button{
+    font-family:'Cormorant Garamond', serif;
+    font-size:18px;
+    letter-spacing:0.05em;
+    padding:11px 34px;
+    border-radius:30px;
+    cursor:pointer;
+    border:1px solid rgba(243,251,252,0.4);
+    background:transparent;
+    color:var(--pearl);
+    transition: background 0.3s ease, transform 0.15s ease, color 0.3s ease;
+  }
+  #yes-btn{
+    background: linear-gradient(120deg, var(--aqua), var(--teal));
+    border:none;
+    color:#04222d;
+    font-weight:600;
+    box-shadow: 0 8px 20px rgba(79,195,217,0.35);
+  }
+  #yes-btn:hover{ transform: translateY(-2px); }
+  #no-btn{ position:relative; }
+  #no-btn:hover{ background: rgba(243,251,252,0.08); }
+
+  @keyframes fade-up{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ---------- bloom container ---------- */
+  #bloom-container{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:320px;
+    height:320px;
+  }
+  .lily{ width:100%; height:100%; overflow:visible; }
+
+  .petal{
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scale(0.05) rotate(-6deg);
+    opacity:0;
+  }
+  #bloom-container.bloom .petal{
+    animation: bloom-petal 1.6s cubic-bezier(.24,.9,.32,1.1) forwards;
+  }
+  #bloom-container.bloom .petal:nth-of-type(1){ animation-delay: calc(var(--stagger, 0s) + 0.05s); }
+  #bloom-container.bloom .petal:nth-of-type(2){ animation-delay: calc(var(--stagger, 0s) + 0.18s); }
+  #bloom-container.bloom .petal:nth-of-type(3){ animation-delay: calc(var(--stagger, 0s) + 0.31s); }
+  #bloom-container.bloom .petal:nth-of-type(4){ animation-delay: calc(var(--stagger, 0s) + 0.44s); }
+  #bloom-container.bloom .petal:nth-of-type(5){ animation-delay: calc(var(--stagger, 0s) + 0.57s); }
+  #bloom-container.bloom .petal:nth-of-type(6){ animation-delay: calc(var(--stagger, 0s) + 0.70s); }
+
+  @keyframes bloom-petal{
+    0%{ transform: scale(0.05) rotate(-8deg); opacity:0; }
+    55%{ opacity:1; }
+    100%{ transform: scale(1) rotate(0deg); opacity:1; }
+  }
+
+  .stamen{
+    opacity:0;
+    transform-box: fill-box;
+    transform-origin:50% 100%;
+    transform: scaleY(0.1);
+  }
+  #bloom-container.bloom .stamen{
+    animation: stamen-rise 1s ease forwards;
+    animation-delay: calc(var(--stagger, 0s) + 1.1s);
+  }
+  @keyframes stamen-rise{
+    to{ opacity:1; transform: scaleY(1); }
+  }
+
+  .stem-group{ opacity:0; }
+  #bloom-container.bloom .stem-group{
+    animation: fade-in 1s ease forwards;
+    animation-delay: calc(var(--stagger, 0s) + 0.1s);
+  }
+  @keyframes fade-in{ to{ opacity:1; } }
+
+  /* ---------- letter (pull to open) ---------- */
+  #letter{
+    width:100%;
+    max-width:400px;
+    opacity:0;
+  }
+  #letter.shown{
+    animation: pocket-in 0.6s ease forwards;
+  }
+  @keyframes pocket-in{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .pull-hint{
+    text-align:center;
+    font-size:14px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--foam);
+    opacity:0.8;
+    margin:0 0 34px;
+  }
+
+  .letter-pocket{
+    position:relative;
+    overflow:hidden;
+    border-radius:4px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  }
+  .letter-pocket.snapping{ transition: height 0.5s cubic-bezier(.2,.7,.3,1); }
+
+  .pull-tab{
+    position:absolute;
+    left:50%;
+    transform: translate(-50%, -50%);
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    padding:8px 20px 10px;
+    border-radius:0 0 14px 14px;
+    background: linear-gradient(160deg, var(--gold-soft), var(--gold) 70%, #a9843f 100%);
+    color:#4a3410;
+    font-family:'Cormorant Garamond', serif;
+    font-size:13px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    cursor:grab;
+    touch-action:none;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    user-select:none;
+  }
+  .pull-tab .arrow{
+    font-size:16px;
+    line-height:1;
+  }
+  .pull-tab.idle{
+    animation: tab-bounce 1.8s ease-in-out infinite;
+  }
+  .pull-tab:active{ cursor:grabbing; }
+  @keyframes tab-bounce{
+    0%, 100%{ margin-top:0; }
+    50%{ margin-top:8px; }
+  }
+  .pull-tab.done{
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.4s ease;
+  }
+
+  .paper{
+    background: linear-gradient(180deg, var(--pearl), #e6f5f6);
+    padding:38px 34px 30px;
+    position:relative;
+    color: var(--deep);
+  }
+  .paper::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:6px;
+    background: linear-gradient(90deg, var(--teal), var(--aqua), var(--foam));
+  }
+  .paper h2{
+    font-family:'Dancing Script', cursive;
+    font-size:36px;
+    color: var(--teal);
+    margin:6px 0 18px;
+    text-align:center;
+  }
+  .paper p{
+    font-size:19px;
+    line-height:1.65;
+    margin:0 0 14px;
+  }
+  .signoff{
+    margin-top:22px;
+    font-family:'Dancing Script', cursive;
+    font-size:24px;
+    color: var(--teal);
+    text-align:right;
+  }
+
+  @media (max-width:420px){
+    .envelope{ width:220px; height:146px; }
+    #bloom-container{ width:260px; height:260px; }
+    .paper{ padding:28px 22px 24px; }
+    .paper h2{ font-size:30px; }
+    .paper p{ font-size:17px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ocean-scene">
+  <div class="rays"></div>
+  <div class="bubbles" id="bubbles"></div>
+
+  <div class="creatures">
+    <div class="jellyfish" style="left:8%; top:22%; width:64px; animation-duration:9s;">
+      <svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="jellyBell1" cx="50%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#eaffff" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="#9fe8e0" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#4fc3d9" stop-opacity="0.35"/>
+          </radialGradient>
+        </defs>
+        <path d="M10,55 C10,15 90,15 90,55 C90,72 76,66 68,74 C60,66 56,78 50,72 C44,78 40,66 32,74 C24,66 10,72 10,55 Z" fill="url(#jellyBell1)" stroke="#d7fbf6" stroke-width="1"/>
+        <path d="M28,78 C24,95 30,108 22,128" stroke="#bdeee6" stroke-width="1.6" fill="none" opacity="0.6" stroke-linecap="round"/>
+        <path d="M42,80 C40,100 46,112 40,130" stroke="#bdeee6" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
+        <path d="M58,80 C60,100 54,112 60,130" stroke="#bdeee6" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
+        <path d="M72,78 C76,95 70,108 78,128" stroke="#bdeee6" stroke-width="1.6" fill="none" opacity="0.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="jellyfish" style="right:10%; top:14%; width:46px; animation-duration:11s; animation-delay:-3s;">
+      <svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="jellyBell2" cx="50%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#fff2f7" stop-opacity="0.9"/>
+            <stop offset="55%" stop-color="#f4a9c6" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#e8558f" stop-opacity="0.3"/>
+          </radialGradient>
+        </defs>
+        <path d="M10,55 C10,15 90,15 90,55 C90,72 76,66 68,74 C60,66 56,78 50,72 C44,78 40,66 32,74 C24,66 10,72 10,55 Z" fill="url(#jellyBell2)" stroke="#ffe3ee" stroke-width="1"/>
+        <path d="M28,78 C24,95 30,108 22,128" stroke="#f6c6d9" stroke-width="1.6" fill="none" opacity="0.6" stroke-linecap="round"/>
+        <path d="M50,80 C48,102 52,114 48,130" stroke="#f6c6d9" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
+        <path d="M72,78 C76,95 70,108 78,128" stroke="#f6c6d9" stroke-width="1.6" fill="none" opacity="0.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="jellyfish" style="left:14%; bottom:16%; width:38px; animation-duration:8s; animation-delay:-5s;">
+      <svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,55 C10,15 90,15 90,55 C90,72 76,66 68,74 C60,66 56,78 50,72 C44,78 40,66 32,74 C24,66 10,72 10,55 Z" fill="url(#jellyBell1)" stroke="#d7fbf6" stroke-width="1"/>
+        <path d="M32,78 C28,95 34,108 26,128" stroke="#bdeee6" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
+        <path d="M68,78 C72,95 66,108 74,128" stroke="#bdeee6" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="fish" style="right:16%; bottom:30%; width:34px; animation-duration:10s;">
+      <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4,15 C14,2 40,2 54,15 C40,28 14,28 4,15 Z" fill="#4fc3d9" opacity="0.7"/>
+        <path d="M4,15 L-6,6 L-6,24 Z" fill="#4fc3d9" opacity="0.7"/>
+        <circle cx="42" cy="12" r="1.6" fill="#04222d"/>
+      </svg>
+    </div>
+
+    <div class="fish" style="left:20%; top:44%; width:24px; animation-duration:7.5s; animation-delay:-2s;">
+      <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4,15 C14,2 40,2 54,15 C40,28 14,28 4,15 Z" fill="#bdeee6" opacity="0.6"/>
+        <path d="M4,15 L-6,6 L-6,24 Z" fill="#bdeee6" opacity="0.6"/>
+        <circle cx="42" cy="12" r="1.4" fill="#04222d"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="waves">
+    <svg viewBox="0 0 1600 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,90 C200,40 400,140 600,90 C800,40 1000,140 1200,90 C1400,40 1500,70 1600,90 L1600,160 L0,160 Z" fill="rgba(14,92,115,0.55)"/>
+      <path d="M0,120 C220,80 420,160 640,110 C860,60 1080,160 1300,110 C1450,80 1550,100 1600,110 L1600,160 L0,160 Z" fill="rgba(7,51,73,0.75)"/>
+    </svg>
+  </div>
+
+  <div id="stage">
+
+    <!-- Envelope -->
+    <div id="envelope-wrap">
+      <div class="envelope" id="envelope">
+        <div class="body"></div>
+        <div class="seal">M</div>
+        <div class="flap"></div>
+      </div>
+      <p class="prompt-text">Tap the envelope</p>
+    </div>
+
+    <!-- Question -->
+    <div id="question-box" class="hidden">
+      <p>Open this for your sister?</p>
+      <div class="btn-row">
+        <button id="yes-btn">Yes</button>
+        <button id="no-btn">No</button>
+      </div>
+    </div>
+
+    <!-- Blooming Lily -->
+    <div id="bloom-container" class="hidden">
+      <svg class="lily" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="petalGrad" cx="50%" cy="88%" r="95%">
+            <stop offset="0%" stop-color="#e8558f"/>
+            <stop offset="28%" stop-color="#f496b6"/>
+            <stop offset="58%" stop-color="#fcd9e4"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </radialGradient>
+          <radialGradient id="petalGradInner" cx="50%" cy="90%" r="95%">
+            <stop offset="0%" stop-color="#d63c7e"/>
+            <stop offset="30%" stop-color="#f27ba6"/>
+            <stop offset="62%" stop-color="#fce0ea"/>
+            <stop offset="100%" stop-color="#fffdfd"/>
+          </radialGradient>
+          <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6bbf6f"/>
+            <stop offset="100%" stop-color="#2f7a4a"/>
+          </linearGradient>
+          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7fcf7a"/>
+            <stop offset="55%" stop-color="#4a9e56"/>
+            <stop offset="100%" stop-color="#276b3f"/>
+          </linearGradient>
+          <radialGradient id="glow" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+        </defs>
+
+        <circle cx="200" cy="220" r="160" fill="url(#glow)"/>
+
+        <!-- ============ FLOWER 1 : main, center ============ -->
+        <g class="flower flower-1" style="--stagger:0.15s" transform="translate(0,-8)">
+          <g class="stem-group">
+            <path d="M200,260 C190,300 210,330 195,370" stroke="url(#stemGrad)" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M197,290 C160,278 128,288 102,270 C130,300 165,308 194,312 Z" fill="url(#leafGrad)"/>
+            <path d="M200,315 C238,306 270,318 296,300 C266,330 230,336 201,336 Z" fill="url(#leafGrad)"/>
+            <path d="M197,340 C168,338 145,354 122,348 C148,368 178,368 199,362 Z" fill="url(#leafGrad)"/>
+          </g>
+          <g class="petal" transform="rotate(0 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <path d="M200,220 C193,175 195,120 200,70" stroke="#d6437f" stroke-width="1.4" fill="none" opacity="0.55"/>
+            <circle cx="192" cy="150" r="1.6" fill="#c23370" opacity="0.6"/>
+            <circle cx="207" cy="130" r="1.3" fill="#c23370" opacity="0.5"/>
+            <circle cx="196" cy="110" r="1.4" fill="#c23370" opacity="0.55"/>
+            <circle cx="204" cy="175" r="1.5" fill="#c23370" opacity="0.5"/>
+          </g>
+          <g class="petal" transform="rotate(120 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <path d="M200,220 C193,175 195,120 200,70" stroke="#d6437f" stroke-width="1.4" fill="none" opacity="0.55"/>
+            <circle cx="192" cy="150" r="1.6" fill="#c23370" opacity="0.6"/>
+            <circle cx="207" cy="130" r="1.3" fill="#c23370" opacity="0.5"/>
+            <circle cx="196" cy="110" r="1.4" fill="#c23370" opacity="0.55"/>
+          </g>
+          <g class="petal" transform="rotate(240 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <path d="M200,220 C193,175 195,120 200,70" stroke="#d6437f" stroke-width="1.4" fill="none" opacity="0.55"/>
+            <circle cx="192" cy="150" r="1.6" fill="#c23370" opacity="0.6"/>
+            <circle cx="207" cy="130" r="1.3" fill="#c23370" opacity="0.5"/>
+          </g>
+          <g class="petal" transform="rotate(60 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+            <path d="M200,222 C195,185 197,140 200,90" stroke="#c23370" stroke-width="1.2" fill="none" opacity="0.5"/>
+          </g>
+          <g class="petal" transform="rotate(180 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+            <path d="M200,222 C195,185 197,140 200,90" stroke="#c23370" stroke-width="1.2" fill="none" opacity="0.5"/>
+          </g>
+          <g class="petal" transform="rotate(300 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+            <path d="M200,222 C195,185 197,140 200,90" stroke="#c23370" stroke-width="1.2" fill="none" opacity="0.5"/>
+          </g>
+          <g class="stamen" transform="rotate(20 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(100 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(180 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(260 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(320 200 235)">
+            <line x1="200" y1="230" x2="200" y2="150" stroke="#d9b672" stroke-width="2.4"/>
+            <ellipse cx="200" cy="146" rx="7" ry="11" fill="#c9974a"/>
+          </g>
+        </g>
+
+        <!-- ============ FLOWER 2 : smaller, lower-left ============ -->
+        <g class="flower flower-2" style="--stagger:0s" transform="translate(-108,78) translate(200,235) rotate(-18) scale(0.52) translate(-200,-235)">
+          <g class="stem-group">
+            <path d="M200,260 C186,300 214,325 200,368" stroke="url(#stemGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M198,300 C165,292 138,304 112,290 C138,316 168,320 196,320 Z" fill="url(#leafGrad)"/>
+          </g>
+          <g class="petal" transform="rotate(0 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <circle cx="192" cy="150" r="1.8" fill="#c23370" opacity="0.55"/>
+            <circle cx="207" cy="130" r="1.5" fill="#c23370" opacity="0.5"/>
+          </g>
+          <g class="petal" transform="rotate(120 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <circle cx="192" cy="150" r="1.8" fill="#c23370" opacity="0.55"/>
+          </g>
+          <g class="petal" transform="rotate(240 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+          </g>
+          <g class="petal" transform="rotate(60 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+          </g>
+          <g class="petal" transform="rotate(180 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+          </g>
+          <g class="petal" transform="rotate(300 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+          </g>
+          <g class="stamen" transform="rotate(40 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(160 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(280 200 235)">
+            <line x1="200" y1="230" x2="200" y2="150" stroke="#d9b672" stroke-width="2.4"/>
+            <ellipse cx="200" cy="146" rx="7" ry="11" fill="#c9974a"/>
+          </g>
+        </g>
+
+        <!-- ============ FLOWER 3 : smaller, lower-right, blooms last ============ -->
+        <g class="flower flower-3" style="--stagger:0.32s" transform="translate(100,92) translate(200,235) rotate(16) scale(0.46) translate(-200,-235)">
+          <g class="stem-group">
+            <path d="M200,260 C214,300 186,325 200,368" stroke="url(#stemGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M202,300 C235,292 262,304 288,290 C262,316 232,320 204,320 Z" fill="url(#leafGrad)"/>
+          </g>
+          <g class="petal" transform="rotate(0 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <circle cx="192" cy="150" r="1.8" fill="#c23370" opacity="0.55"/>
+          </g>
+          <g class="petal" transform="rotate(120 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+          </g>
+          <g class="petal" transform="rotate(240 200 235)">
+            <path d="M200,235 C160,185 158,95 200,25 C242,95 240,185 200,235 Z" fill="url(#petalGrad)" stroke="#e8a8c2" stroke-width="1.2"/>
+            <circle cx="207" cy="130" r="1.5" fill="#c23370" opacity="0.5"/>
+          </g>
+          <g class="petal" transform="rotate(60 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+          </g>
+          <g class="petal" transform="rotate(180 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+          </g>
+          <g class="petal" transform="rotate(300 200 235)">
+            <path d="M200,235 C176,192 180,125 200,55 C220,125 224,192 200,235 Z" fill="url(#petalGradInner)" stroke="#e492b4" stroke-width="1"/>
+          </g>
+          <g class="stamen" transform="rotate(60 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(200 200 235)">
+            <line x1="200" y1="230" x2="192" y2="160" stroke="#d9b672" stroke-width="2"/>
+            <ellipse cx="192" cy="156" rx="6" ry="10" fill="#b8863f" transform="rotate(20 192 156)"/>
+          </g>
+          <g class="stamen" transform="rotate(300 200 235)">
+            <line x1="200" y1="230" x2="200" y2="150" stroke="#d9b672" stroke-width="2.4"/>
+            <ellipse cx="200" cy="146" rx="7" ry="11" fill="#c9974a"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+
+    <!-- Letter -->
+    <div id="letter" class="hidden">
+      <p class="pull-hint">Pull the ribbon to read her letter</p>
+      <div class="letter-pocket" id="letter-pocket">
+        <div class="pull-tab idle" id="pull-tab">
+          <span class="arrow">&#9650;</span>
+          <span>Pull</span>
+        </div>
+        <div class="paper" id="paper">
+          <h2>My Dearest Sister</h2>
+          <p>Some bonds are like the ocean &mdash; deep, quiet in places, wild in others, but never really going anywhere. However far the tide pulls us, I always find my way back to you.</p>
+          <p>Thank you for being the calm water on my stormiest days, and the loudest laugh on my best ones. You have known me longest and love me anyway &mdash; that's a rare kind of magic.</p>
+          <p>Wishing you a Sister's Day as beautiful as the lilies blooming right there above this letter, just for you.</p>
+          <p class="signoff">With all my love,<br>Your Sister</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ambient bubbles
+  const bubbleLayer = document.getElementById('bubbles');
+  const bubbleCount = 22;
+  for(let i=0;i<bubbleCount;i++){
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 4 + Math.random()*14;
+    b.style.width = size+'px';
+    b.style.height = size+'px';
+    b.style.left = Math.random()*100+'%';
+    b.style.animationDuration = (6 + Math.random()*10)+'s';
+    b.style.animationDelay = (Math.random()*10)+'s';
+    bubbleLayer.appendChild(b);
+  }
+
+  const envelope = document.getElementById('envelope');
+  const envelopeWrap = document.getElementById('envelope-wrap');
+  const promptText = document.querySelector('.prompt-text');
+  const questionBox = document.getElementById('question-box');
+  const yesBtn = document.getElementById('yes-btn');
+  const noBtn = document.getElementById('no-btn');
+  const bloomContainer = document.getElementById('bloom-container');
+  const letter = document.getElementById('letter');
+
+  envelope.addEventListener('click', () => {
+    if(envelope.classList.contains('opened')) return;
+    envelope.classList.add('opened');
+    promptText.style.visibility = 'hidden';
+    setTimeout(() => questionBox.classList.remove('hidden'), 550);
+  });
+
+  function dodgeNo(){
+    const x = (Math.random()*2 - 1) * 110;
+    const y = (Math.random()*2 - 1) * 30;
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  noBtn.addEventListener('mouseenter', dodgeNo);
+  noBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeNo(); });
+  noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodgeNo(); });
+
+  yesBtn.addEventListener('click', () => {
+    questionBox.classList.add('hidden');
+    envelopeWrap.classList.add('hidden');
+    bloomContainer.classList.remove('hidden');
+    requestAnimationFrame(() => bloomContainer.classList.add('bloom'));
+
+    setTimeout(() => {
+      letter.classList.remove('hidden');
+      requestAnimationFrame(() => letter.classList.add('shown'));
+      setupPullToOpen();
+    }, 3100);
+  });
+
+  // ---------- pull-to-open letter ----------
+  function setupPullToOpen(){
+    const pocket = document.getElementById('letter-pocket');
+    const tab = document.getElementById('pull-tab');
+    const paper = document.getElementById('paper');
+
+    const PEEK = 92;               // px visible when closed
+    const fullHeight = paper.scrollHeight;
+    let dragging = false;
+    let startY = 0;
+    let startHeight = PEEK;
+    let opened = false;
+
+    function setHeight(h){
+      const clamped = Math.max(PEEK, Math.min(fullHeight, h));
+      pocket.style.height = clamped + 'px';
+      tab.style.top = clamped + 'px';
+    }
+
+    pocket.style.height = PEEK + 'px';
+    tab.style.top = PEEK + 'px';
+
+    function onDown(e){
+      if(opened) return;
+      dragging = true;
+      tab.classList.remove('idle');
+      pocket.classList.remove('snapping');
+      startY = (e.touches ? e.touches[0].clientY : e.clientY);
+      startHeight = pocket.offsetHeight;
+      if(tab.setPointerCapture && e.pointerId !== undefined){
+        try{ tab.setPointerCapture(e.pointerId); }catch(err){}
+      }
+    }
+
+    function onMove(e){
+      if(!dragging) return;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY);
+      const delta = startY - y; // moving up = positive
+      setHeight(startHeight + delta);
+    }
+
+    function onUp(){
+      if(!dragging) return;
+      dragging = false;
+      pocket.classList.add('snapping');
+      const current = pocket.offsetHeight;
+      if(current > fullHeight * 0.5){
+        openFully();
+      }else{
+        pocket.style.height = PEEK + 'px';
+        tab.style.top = PEEK + 'px';
+        tab.classList.add('idle');
+      }
+    }
+
+    function openFully(){
+      opened = true;
+      pocket.classList.add('snapping');
+      pocket.style.height = fullHeight + 'px';
+      tab.style.top = fullHeight + 'px';
+      tab.classList.add('done');
+    }
+
+    tab.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    tab.addEventListener('touchstart', onDown, {passive:true});
+    window.addEventListener('touchmove', onMove, {passive:true});
+    window.addEventListener('touchend', onUp);
+
+    // simple tap also opens, for accessibility
+    tab.addEventListener('click', () => {
+      if(!opened) openFully();
+    });
+
+    window.addEventListener('resize', () => {
+      if(opened){
+        pocket.style.height = paper.scrollHeight + 'px';
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
